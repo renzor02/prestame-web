@@ -1,6 +1,5 @@
-<!-- # Conexión a la base de datos MySQL - estructura básica utilizando PDO -->
-
 <?php
+// Conexión a la base de datos MySQL - estructura básica utilizando PDO
 $host = 'localhost';
 $dbname = 'prestame_db';
 $username = 'root';

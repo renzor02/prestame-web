@@ -1,0 +1,103 @@
+/* Estilos de publicar.php y mis-objetos.php (Bootstrap + colores de PRÉSTAME) */
+:root {
+    --navy: #10243a;
+    --orange: #f28c28;
+    --orange-dark: #d87313;
+    --ink: #1d2935;
+    --muted: #718096;
+    --line: #e4e9ef;
+    --soft: #f4f6f8;
+}
+
+body {
+    background: var(--soft);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+}
+
+.navbar-prestame {
+    background: var(--navy);
+}
+
+.navbar-prestame .navbar-brand,
+.navbar-prestame .nav-link {
+    color: #fff;
+}
+
+.navbar-prestame .nav-link {
+    opacity: .8;
+}
+
+.navbar-prestame .nav-link:hover,
+.navbar-prestame .nav-link.activo {
+    color: var(--orange);
+    opacity: 1;
+}
+
+.navbar-prestame .navbar-toggler {
+    border-color: rgba(255, 255, 255, .4);
+}
+
+.marca {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-right: 6px;
+    border-radius: 9px;
+    background: var(--orange);
+    color: #fff;
+}
+
+.objeto-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 12px 35px rgba(16, 36, 58, .09);
+    overflow: hidden;
+}
+
+.foto-actual {
+    max-width: 180px;
+    max-height: 140px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    object-fit: cover;
+}
+
+.objeto-foto {
+    height: 180px;
+    background: #e9eef3;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+}
+
+.objeto-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.objeto-sinfoto {
+    font-size: 3rem;
+}
+
+.objeto-precio {
+    color: var(--orange-dark);
+    font-weight: 800;
+    font-size: 1.15rem;
+}
+
+.btn-warning {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: #fff;
+}
+
+.btn-warning:hover,
+.btn-warning:focus {
+    background: var(--orange-dark);
+    border-color: var(--orange-dark);
+    color: #fff;
+}
