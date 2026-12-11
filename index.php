@@ -1,12 +1,11 @@
 <?php
 session_start();
-require_once __DIR__ . '/api/conexion.php';
-
 $objetosDestacados = [];
 $errorBD = false;
+$logueado = isset($_SESSION['id_usuario']);
 
 try {
-    // Requiere que Persona 4 cree las tablas y columnas indicadas en LEEME.
+    require_once __DIR__ . '/api/conexion.php';
     $sql = "SELECT o.id_objeto, o.nombre, o.descripcion, o.precio_dia,
                    o.ubicacion, o.imagen, c.nombre_categoria
             FROM objetos o
@@ -40,12 +39,20 @@ function e($valor) {
             <a class="active" href="index.php">Inicio</a>
             <a href="catalogo.php">Catálogo</a>
             <a href="#como-funciona">Cómo funciona</a>
+            <?php if ($logueado): ?>
+                <a href="mis-objetos.php">Mis objetos</a>
+            <?php endif; ?>
         </nav>
         <div class="nav-actions">
-            <a class="btn btn-outline btn-small" href="login.php">Iniciar sesión</a>
-            <a class="btn btn-orange btn-small" href="registrar.php">Crear cuenta</a>
+            <?php if ($logueado): ?>
+                <a class="btn btn-orange btn-small" href="publicar.php">Publicar objeto</a>
+                <a class="btn btn-outline btn-small" href="api/logout.php">Cerrar sesión</a>
+            <?php else: ?>
+                <a class="btn btn-outline btn-small" href="login.php">Iniciar sesión</a>
+                <a class="btn btn-orange btn-small" href="registrar.php">Crear cuenta</a>
+            <?php endif; ?>
         </div>
-        <button class="menu-toggle" type="button" aria-label="Abrir menú" onclick="document.querySelector('.main-nav').classList.toggle('show')">☰</button>
+        <button class="menu-toggle" type="button" aria-label="Abrir menú">☰</button>
     </div>
 </header>
 
@@ -57,7 +64,9 @@ function e($valor) {
             <p>Encuentra herramientas y artículos cerca de ti. Alquila de forma sencilla, económica y segura con PRÉSTAME.</p>
             <div class="hero-actions">
                 <a class="btn btn-orange" href="catalogo.php">Explorar catálogo <span>→</span></a>
-                <a class="btn btn-light-outline" href="registrar.php">Únete a PRÉSTAME</a>
+                <a class="btn btn-light-outline" href="<?= $logueado ? 'publicar.php' : 'registrar.php' ?>">
+                    <?= $logueado ? 'Publicar un objeto' : 'Únete a PRÉSTAME' ?>
+                </a>
             </div>
             <div class="hero-points">
                 <span>✓ Ahorra dinero</span><span>✓ Encuentra cerca de ti</span><span>✓ Aprovecha lo que ya existe</span>
@@ -98,7 +107,7 @@ function e($valor) {
             <a class="text-link" href="catalogo.php">Ver todo el catálogo →</a>
         </div>
         <?php if ($errorBD): ?>
-            <div class="notice">El catálogo estará disponible cuando se configure la base de datos y se publiquen los primeros objetos.</div>
+            <div class="notice">El catálogo estará disponible cuando se ejecute <code>instalar_bd.php</code> y se publiquen los primeros objetos.</div>
         <?php elseif (!$objetosDestacados): ?>
             <div class="empty-state"><div class="empty-icon">▦</div><h3>Aún no hay publicaciones</h3><p>Cuando se publiquen objetos, aparecerán aquí.</p><a class="btn btn-orange" href="catalogo.php">Ir al catálogo</a></div>
         <?php else: ?>
@@ -124,10 +133,13 @@ function e($valor) {
 
     <section class="cta-band">
         <div><span class="eyebrow">FORMA PARTE DE LA COMUNIDAD</span><h2>¿Tienes algo que otras personas podrían necesitar?</h2><p>PRÉSTAME conecta a quienes tienen herramientas con quienes necesitan utilizarlas.</p></div>
-        <a class="btn btn-orange" href="login.php">Ingresar a mi cuenta →</a>
+        <a class="btn btn-orange" href="<?= $logueado ? 'mis-objetos.php' : 'login.php' ?>">
+            <?= $logueado ? 'Gestionar mis objetos →' : 'Ingresar a mi cuenta →' ?>
+        </a>
     </section>
 </main>
 
-<footer class="site-footer"><a class="brand brand-footer" href="index.php"><span class="brand-mark">P</span> PRÉSTAME</a><p>Comparte, encuentra y aprovecha.</p><small>© <?= date('Y') ?> PRÉSTAME. Proyecto académico.</small></footer>
+<footer class="site-footer"><a class="brand brand-footer" href="index.php"><span class="brand-mark">P</span> PRÉSTAME</a><p>Comparte, encuentra y aprovecha.</p><small>© <?= date('Y') ?> PRÉSTAME.</small></footer>
+<script src="js/app.js" defer></script>
 </body>
 </html>

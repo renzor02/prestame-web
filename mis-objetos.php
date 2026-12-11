@@ -1,7 +1,6 @@
 <?php
 session_start();
 
-// si no ha iniciado sesion lo mandamos al login
 if (!isset($_SESSION['id_usuario'])) {
     header("Location: login.php");
     exit();
@@ -33,6 +32,7 @@ if (!isset($_SESSION['id_usuario'])) {
                     <li class="nav-item"><a class="nav-link" href="catalogo.php">Catálogo</a></li>
                     <li class="nav-item"><a class="nav-link" href="publicar.php">Publicar objeto</a></li>
                     <li class="nav-item"><a class="nav-link activo" href="mis-objetos.php">Mis objetos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="api/logout.php">Cerrar sesión</a></li>
                 </ul>
             </div>
         </div>

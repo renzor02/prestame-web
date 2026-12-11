@@ -1,5 +1,4 @@
 <?php
-// Devuelve en JSON los objetos del usuario con sesión. Parámetro opcional: ?q=texto (busca por nombre)
 require_once __DIR__ . '/_objetos_comun.php';
 $id_usuario = exigir_sesion();
 
@@ -24,6 +23,7 @@ try {
         $o['precio_dia'] = (int)$o['precio_dia'];
         $o['disponibilidad'] = (int)$o['disponibilidad'];
     }
+    unset($o);
     responder(['ok' => true, 'objetos' => $objetos]);
 } catch (PDOException $e) {
     responder(['ok' => false, 'mensaje' => 'Error de base de datos. ¿Ya ejecutaste instalar_bd.php?'], 500);

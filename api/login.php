@@ -1,9 +1,8 @@
 <?php
-// Procesa el inicio de sesión: valida correo y contraseña y guarda el usuario en la sesión.
 session_start();
-include 'conexion.php';
+require_once __DIR__ . '/conexion.php';
 
-if ($_SERVER['REQUEST_METHOD'] != 'POST') {
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header("Location: ../login.php");
     exit();
 }
@@ -11,8 +10,13 @@ if ($_SERVER['REQUEST_METHOD'] != 'POST') {
 $correo = trim($_POST['correo'] ?? '');
 $contrasena = $_POST['contrasena'] ?? '';
 
+if ($correo === '' || $contrasena === '') {
+    header("Location: ../login.php?error=1");
+    exit();
+}
+
 try {
-    $stmt = $conexion->prepare("SELECT id_usuario, nombre, contrasena FROM usuarios WHERE correo = :correo");
+    $stmt = $conexion->prepare("SELECT id_usuario, nombre, contrasena FROM usuarios WHERE correo = :correo LIMIT 1");
     $stmt->execute(['correo' => $correo]);
     $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -29,4 +33,3 @@ try {
     header("Location: ../login.php?error=bd");
     exit();
 }
-?>

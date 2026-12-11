@@ -1,5 +1,4 @@
 <?php
-// Crea un objeto nuevo o edita uno existente (si viene id_objeto). Recibe multipart/form-data.
 require_once __DIR__ . '/_objetos_comun.php';
 exigir_post();
 $id_usuario = exigir_sesion();
@@ -11,7 +10,6 @@ $id_categoria = trim($_POST['id_categoria'] ?? '');
 $precio_dia   = trim($_POST['precio_dia'] ?? '');
 $ubicacion    = trim($_POST['ubicacion'] ?? '');
 
-// ---- validaciones ----
 $errores = [];
 if ($nombre === '' || mb_strlen($nombre) > 120) {
     $errores[] = 'El nombre es obligatorio (máximo 120 caracteres).';
@@ -33,26 +31,25 @@ if ($errores) {
 }
 
 try {
-    // la categoría y la ubicación tienen que existir
     $st = $conexion->prepare("SELECT COUNT(*) FROM categorias WHERE id_categoria = :c");
     $st->execute(['c' => (int)$id_categoria]);
     if (!$st->fetchColumn()) {
         responder(['ok' => false, 'mensaje' => 'La categoría elegida no existe.'], 422);
     }
+
     $st = $conexion->prepare("SELECT COUNT(*) FROM ubicaciones WHERE ubicacion = :u");
     $st->execute(['u' => $ubicacion]);
     if (!$st->fetchColumn()) {
         responder(['ok' => false, 'mensaje' => 'La ubicación elegida no existe.'], 422);
     }
 
-    // si edita, el objeto debe ser suyo
     $editando = ($id_objeto !== '');
     $fotoActual = null;
     if ($editando) {
         if (!ctype_digit($id_objeto)) {
             responder(['ok' => false, 'mensaje' => 'Objeto inválido.'], 422);
         }
-        $st = $conexion->prepare("SELECT imagen FROM objetos WHERE id_objeto = :id AND id_usuario = :u");
+        $st = $conexion->prepare("SELECT imagen FROM objetos WHERE id_objeto = :id AND id_usuario = :u LIMIT 1");
         $st->execute(['id' => (int)$id_objeto, 'u' => $id_usuario]);
         $fila = $st->fetch(PDO::FETCH_ASSOC);
         if (!$fila) {
@@ -61,7 +58,6 @@ try {
         $fotoActual = $fila['imagen'];
     }
 
-    // ---- foto (opcional) ----
     $fotoNueva = null;
     if (isset($_FILES['imagen']) && $_FILES['imagen']['error'] !== UPLOAD_ERR_NO_FILE) {
         $f = $_FILES['imagen'];
@@ -71,7 +67,6 @@ try {
         if ($f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
             responder(['ok' => false, 'mensaje' => 'No se pudo subir la foto, intenta de nuevo.'], 422);
         }
-        // el tipo se revisa por el contenido real del archivo, no por su nombre
         $permitidos = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
         $mime = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
         if (!isset($permitidos[$mime])) {
@@ -87,7 +82,6 @@ try {
         }
     }
 
-    // ---- guardar ----
     if ($editando) {
         $disponibilidad = isset($_POST['disponibilidad']) ? 1 : 0;
         $sql = "UPDATE objetos SET nombre = :nombre, descripcion = :descripcion, id_categoria = :cat,

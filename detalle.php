@@ -1,17 +1,18 @@
 <?php
 session_start();
-require_once __DIR__ . '/api/conexion.php';
 
 function e($valor) {
     return htmlspecialchars((string)($valor ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
+$logueado = isset($_SESSION['id_usuario']);
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $objeto = null;
 $errorBD = false;
 
 if ($id) {
     try {
+        require_once __DIR__ . '/api/conexion.php';
         $sql = "SELECT o.id_objeto, o.nombre, o.descripcion, o.precio_dia, o.ubicacion,
                        o.imagen, o.disponibilidad, c.nombre_categoria,
                        u.nombre AS nombre_propietario, u.telefono AS telefono_propietario
@@ -31,7 +32,6 @@ if ($id) {
 $telefonoWhatsApp = '';
 if ($objeto && !empty($objeto['telefono_propietario'])) {
     $telefonoWhatsApp = preg_replace('/\D+/', '', $objeto['telefono_propietario']);
-    // Para Costa Rica, los teléfonos locales de 8 dígitos usan el prefijo internacional 506.
     if (strlen($telefonoWhatsApp) === 8) {
         $telefonoWhatsApp = '506' . $telefonoWhatsApp;
     }
@@ -49,14 +49,29 @@ $mensajeWhatsApp = $objeto ? rawurlencode('Hola, me interesa alquilar el objeto 
 <body>
 <header class="site-header"><div class="nav-wrap">
     <a class="brand" href="index.php"><span class="brand-mark">P</span> PRÉSTAME</a>
-    <nav class="main-nav"><a href="index.php">Inicio</a><a class="active" href="catalogo.php">Catálogo</a><a href="index.php#como-funciona">Cómo funciona</a></nav>
-    <div class="nav-actions"><a class="btn btn-outline btn-small" href="login.php">Iniciar sesión</a><a class="btn btn-orange btn-small" href="registrar.php">Crear cuenta</a></div>
-    <button class="menu-toggle" type="button" aria-label="Abrir menú" onclick="document.querySelector('.main-nav').classList.toggle('show')">☰</button>
+    <nav class="main-nav">
+        <a href="index.php">Inicio</a>
+        <a class="active" href="catalogo.php">Catálogo</a>
+        <a href="index.php#como-funciona">Cómo funciona</a>
+        <?php if ($logueado): ?>
+            <a href="mis-objetos.php">Mis objetos</a>
+        <?php endif; ?>
+    </nav>
+    <div class="nav-actions">
+        <?php if ($logueado): ?>
+            <a class="btn btn-orange btn-small" href="publicar.php">Publicar objeto</a>
+            <a class="btn btn-outline btn-small" href="api/logout.php">Cerrar sesión</a>
+        <?php else: ?>
+            <a class="btn btn-outline btn-small" href="login.php">Iniciar sesión</a>
+            <a class="btn btn-orange btn-small" href="registrar.php">Crear cuenta</a>
+        <?php endif; ?>
+    </div>
+    <button class="menu-toggle" type="button" aria-label="Abrir menú">☰</button>
 </div></header>
 <main class="detail-main">
     <a class="back-link" href="catalogo.php">← Volver al catálogo</a>
     <?php if ($errorBD): ?>
-        <div class="notice">No se pudo consultar el objeto. La base de datos y sus tablas deben estar configuradas por Persona 4.</div>
+        <div class="notice">No se pudo consultar el objeto. Verifica la conexión o ejecuta <code>instalar_bd.php</code>.</div>
     <?php elseif (!$objeto): ?>
         <div class="empty-state"><div class="empty-icon">?</div><h2>Objeto no encontrado</h2><p>El objeto solicitado no existe o ya no está publicado.</p><a class="btn btn-orange" href="catalogo.php">Regresar al catálogo</a></div>
     <?php else: ?>
@@ -85,6 +100,7 @@ $mensajeWhatsApp = $objeto ? rawurlencode('Hola, me interesa alquilar el objeto 
         </div>
     <?php endif; ?>
 </main>
-<footer class="site-footer"><a class="brand brand-footer" href="index.php"><span class="brand-mark">P</span> PRÉSTAME</a><p>Comparte, encuentra y aprovecha.</p><small>© <?= date('Y') ?> PRÉSTAME. Proyecto académico.</small></footer>
+<footer class="site-footer"><a class="brand brand-footer" href="index.php"><span class="brand-mark">P</span> PRÉSTAME</a><p>Comparte, encuentra y aprovecha.</p><small>© <?= date('Y') ?> PRÉSTAME.</small></footer>
+<script src="js/app.js" defer></script>
 </body>
 </html>

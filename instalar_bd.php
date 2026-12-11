@@ -1,8 +1,6 @@
 <?php
 // Monta la base de datos de PRÉSTAME ejecutando database/prestame_db.sql
 // Uso: abrir http://localhost/prestame-web/instalar_bd.php (basta una vez).
-// Si cambian el usuario o la contraseña de MySQL, ajustarlos aquí y en api/conexion.php.
-
 $host = 'localhost';
 $username = 'root';
 $password = '';
@@ -15,13 +13,12 @@ try {
     $pdo = new PDO("mysql:host=$host;charset=utf8mb4", $username, $password);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-    // leemos el archivo .sql y lo separamos en sentencias por el ";"
     $sql = file_get_contents(__DIR__ . '/database/prestame_db.sql');
     $sentencias = explode(';', $sql);
 
     foreach ($sentencias as $sentencia) {
         $sentencia = trim($sentencia);
-        if ($sentencia != '') {
+        if ($sentencia !== '') {
             $pdo->exec($sentencia);
             $ejecutadas++;
         }
@@ -44,7 +41,7 @@ try {
 <main class="detail-main">
     <div class="notice">
         <strong><?= $ok ? '✓ Listo' : '✗ Hubo un problema' ?></strong><br>
-        <?= htmlspecialchars($mensaje) ?>
+        <?= htmlspecialchars($mensaje, ENT_QUOTES, 'UTF-8') ?>
     </div>
     <?php if ($ok): ?>
         <p>Tablas creadas: usuarios, categorias, ubicaciones y objetos.</p>

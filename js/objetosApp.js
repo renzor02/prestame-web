@@ -1,4 +1,3 @@
-// mis-objetos.php: lista, busca, cambia disponibilidad y elimina los objetos del usuario
 const tarjetas = document.getElementById('tarjetas');
 const mensaje = document.getElementById('mensaje');
 const buscarForm = document.getElementById('buscarForm');
@@ -14,7 +13,6 @@ function mostrar(texto, tipo) {
     mensaje.appendChild(aviso);
 }
 
-// crea un elemento con texto seguro (nunca interpreta HTML de la base de datos)
 function el(etiqueta, clase, texto) {
     const nodo = document.createElement(etiqueta);
     if (clase) nodo.className = clase;

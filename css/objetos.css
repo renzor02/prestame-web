@@ -1,75 +1,93 @@
-/* Estilos de publicar.php y mis-objetos.php (Bootstrap + colores de PRÉSTAME) */
 :root {
-    --navy: #10243a;
-    --orange: #f28c28;
-    --orange-dark: #d87313;
-    --ink: #1d2935;
-    --muted: #718096;
-    --line: #e4e9ef;
-    --soft: #f4f6f8;
+    --forest: #1c352d;
+    --terracotta: #d96b27;
+    --terracotta-dark: #b85417;
+    --ink: #1c1917;
+    --muted: #5c554d;
+    --line: #dfd7cb;
+    --bg: #faf8f4;
+    --surface: #ffffff;
+    --sand: #f1ece3;
 }
 
 body {
-    background: var(--soft);
+    background-color: var(--bg);
     color: var(--ink);
-    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    font-family: 'Trebuchet MS', Verdana, sans-serif;
 }
 
 .navbar-prestame {
-    background: var(--navy);
+    background-color: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 0.75rem 0;
 }
 
-.navbar-prestame .navbar-brand,
-.navbar-prestame .nav-link {
-    color: #fff;
+.navbar-prestame .navbar-brand {
+    color: var(--forest);
+    letter-spacing: 0.5px;
+}
+
+.navbar-prestame .navbar-toggler i {
+    color: var(--forest) !important;
 }
 
 .navbar-prestame .nav-link {
-    opacity: .8;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.92rem;
 }
 
 .navbar-prestame .nav-link:hover,
 .navbar-prestame .nav-link.activo {
-    color: var(--orange);
-    opacity: 1;
-}
-
-.navbar-prestame .navbar-toggler {
-    border-color: rgba(255, 255, 255, .4);
+    color: var(--terracotta-dark);
 }
 
 .marca {
-    display: inline-grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background-color: var(--forest);
+    color: #fdfbf7;
+    font-weight: 700;
     margin-right: 6px;
-    border-radius: 9px;
-    background: var(--orange);
-    color: #fff;
+}
+
+.btn-warning {
+    background-color: var(--terracotta);
+    border-color: var(--terracotta);
+    color: #ffffff !important;
+}
+
+.btn-warning:hover,
+.btn-warning:focus {
+    background-color: var(--terracotta-dark);
+    border-color: var(--terracotta-dark);
+    color: #ffffff !important;
 }
 
 .objeto-card {
-    background: #fff;
+    background-color: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 16px;
-    box-shadow: 0 12px 35px rgba(16, 36, 58, .09);
+    border-radius: 8px;
     overflow: hidden;
+    box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04);
+    transition: border-color 0.15s ease;
 }
 
-.foto-actual {
-    max-width: 180px;
-    max-height: 140px;
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    object-fit: cover;
+.objeto-card:hover {
+    border-color: #c2b6a6;
 }
 
 .objeto-foto {
-    height: 180px;
-    background: #e9eef3;
-    display: grid;
-    place-items: center;
+    height: 190px;
+    background-color: var(--sand);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
 }
 
@@ -84,20 +102,27 @@ body {
 }
 
 .objeto-precio {
-    color: var(--orange-dark);
-    font-weight: 800;
-    font-size: 1.15rem;
+    color: var(--terracotta-dark);
+    font-weight: 700;
+    font-size: 1.05rem;
 }
 
-.btn-warning {
-    background: var(--orange);
-    border-color: var(--orange);
-    color: #fff;
+.foto-actual {
+    max-height: 160px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
 }
 
-.btn-warning:hover,
-.btn-warning:focus {
-    background: var(--orange-dark);
-    border-color: var(--orange-dark);
-    color: #fff;
+.form-control,
+.form-select {
+    background-color: var(--bg);
+    border-color: var(--line);
+    border-radius: 7px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--surface);
+    border-color: var(--terracotta);
+    box-shadow: 0 0 0 0.2rem rgba(217, 107, 39, 0.14);
 }

@@ -1,11 +1,11 @@
 <?php
 session_start();
-require_once __DIR__ . '/api/conexion.php';
 
 function e($valor) {
     return htmlspecialchars((string)($valor ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
+$logueado = isset($_SESSION['id_usuario']);
 $busqueda = trim($_GET['q'] ?? '');
 $categoria = trim($_GET['categoria'] ?? '');
 $ubicacion = trim($_GET['ubicacion'] ?? '');
@@ -15,6 +15,7 @@ $ubicaciones = [];
 $errorBD = false;
 
 try {
+    require_once __DIR__ . '/api/conexion.php';
     $categorias = $conexion->query("SELECT id_categoria, nombre_categoria FROM categorias ORDER BY nombre_categoria")->fetchAll(PDO::FETCH_ASSOC);
     $ubicaciones = $conexion->query("SELECT DISTINCT ubicacion FROM objetos WHERE disponibilidad = 1 AND ubicacion IS NOT NULL AND ubicacion <> '' ORDER BY ubicacion")->fetchAll(PDO::FETCH_COLUMN);
 
@@ -57,9 +58,24 @@ try {
 <body>
 <header class="site-header"><div class="nav-wrap">
     <a class="brand" href="index.php"><span class="brand-mark">P</span> PRÉSTAME</a>
-    <nav class="main-nav"><a href="index.php">Inicio</a><a class="active" href="catalogo.php">Catálogo</a><a href="index.php#como-funciona">Cómo funciona</a></nav>
-    <div class="nav-actions"><a class="btn btn-outline btn-small" href="login.php">Iniciar sesión</a><a class="btn btn-orange btn-small" href="registrar.php">Crear cuenta</a></div>
-    <button class="menu-toggle" type="button" aria-label="Abrir menú" onclick="document.querySelector('.main-nav').classList.toggle('show')">☰</button>
+    <nav class="main-nav">
+        <a href="index.php">Inicio</a>
+        <a class="active" href="catalogo.php">Catálogo</a>
+        <a href="index.php#como-funciona">Cómo funciona</a>
+        <?php if ($logueado): ?>
+            <a href="mis-objetos.php">Mis objetos</a>
+        <?php endif; ?>
+    </nav>
+    <div class="nav-actions">
+        <?php if ($logueado): ?>
+            <a class="btn btn-orange btn-small" href="publicar.php">Publicar objeto</a>
+            <a class="btn btn-outline btn-small" href="api/logout.php">Cerrar sesión</a>
+        <?php else: ?>
+            <a class="btn btn-outline btn-small" href="login.php">Iniciar sesión</a>
+            <a class="btn btn-orange btn-small" href="registrar.php">Crear cuenta</a>
+        <?php endif; ?>
+    </div>
+    <button class="menu-toggle" type="button" aria-label="Abrir menú">☰</button>
 </div></header>
 
 <main>
@@ -74,7 +90,7 @@ try {
                 <select id="categoria" name="categoria">
                     <option value="">Todas las categorías</option>
                     <?php foreach ($categorias as $cat): ?>
-                        <option value="<?= (int)$cat['id_categoria'] ?>" <?= $categoria == $cat['id_categoria'] ? 'selected' : '' ?>><?= e($cat['nombre_categoria']) ?></option>
+                        <option value="<?= (int)$cat['id_categoria'] ?>" <?= (string)$categoria === (string)$cat['id_categoria'] ? 'selected' : '' ?>><?= e($cat['nombre_categoria']) ?></option>
                     <?php endforeach; ?>
                 </select>
                 <label for="ubicacion">Ubicación</label>
@@ -92,7 +108,7 @@ try {
         <div class="catalog-results">
             <div class="results-heading"><div><span class="eyebrow">CATÁLOGO PRÉSTAME</span><h2>Objetos disponibles</h2></div><span class="result-count"><?= count($objetos) ?> resultado(s)</span></div>
             <?php if ($errorBD): ?>
-                <div class="notice"><strong>Catálogo pendiente de configuración.</strong><br>Persona 4 todavía debe crear las tablas de objetos y categorías en la base de datos. Esta página ya está preparada para conectarse cuando estén disponibles.</div>
+                <div class="notice"><strong>Catálogo pendiente de configuración.</strong><br>Ejecuta <code>instalar_bd.php</code> para crear la base de datos y sus tablas.</div>
             <?php elseif (!$objetos): ?>
                 <div class="empty-state"><div class="empty-icon">⌕</div><h3>No encontramos objetos</h3><p>Prueba con otro nombre o elimina alguno de los filtros.</p><a class="btn btn-outline" href="catalogo.php">Ver todo el catálogo</a></div>
             <?php else: ?>
@@ -116,6 +132,7 @@ try {
         </div>
     </section>
 </main>
-<footer class="site-footer"><a class="brand brand-footer" href="index.php"><span class="brand-mark">P</span> PRÉSTAME</a><p>Comparte, encuentra y aprovecha.</p><small>© <?= date('Y') ?> PRÉSTAME. Proyecto académico.</small></footer>
+<footer class="site-footer"><a class="brand brand-footer" href="index.php"><span class="brand-mark">P</span> PRÉSTAME</a><p>Comparte, encuentra y aprovecha.</p><small>© <?= date('Y') ?> PRÉSTAME.</small></footer>
+<script src="js/app.js" defer></script>
 </body>
 </html>

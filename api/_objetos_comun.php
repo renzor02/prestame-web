@@ -1,10 +1,14 @@
 <?php
-// Utilidades compartidas por los endpoints de objetos (guardar, listar, eliminar, disponibilidad).
-// Todos responden JSON y exigen sesión iniciada.
 session_start();
-include __DIR__ . '/conexion.php';
-
 header('Content-Type: application/json; charset=utf-8');
+
+try {
+    require_once __DIR__ . '/conexion.php';
+} catch (PDOException $e) {
+    http_response_code(500);
+    echo json_encode(['ok' => false, 'mensaje' => 'Error de conexión a la base de datos.'], JSON_UNESCAPED_UNICODE);
+    exit();
+}
 
 function responder($datos, $codigo = 200) {
     http_response_code($codigo);
@@ -25,7 +29,6 @@ function exigir_post() {
     }
 }
 
-// borra una foto de la carpeta uploads (solo el nombre de archivo, nunca rutas)
 function borrar_foto($nombre) {
     if (!$nombre) {
         return;

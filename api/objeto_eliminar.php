@@ -1,5 +1,4 @@
 <?php
-// Elimina un objeto del usuario con sesión (y su foto).
 require_once __DIR__ . '/_objetos_comun.php';
 exigir_post();
 $id_usuario = exigir_sesion();
@@ -10,7 +9,7 @@ if (!ctype_digit($id)) {
 }
 
 try {
-    $st = $conexion->prepare("SELECT imagen FROM objetos WHERE id_objeto = :id AND id_usuario = :u");
+    $st = $conexion->prepare("SELECT imagen FROM objetos WHERE id_objeto = :id AND id_usuario = :u LIMIT 1");
     $st->execute(['id' => (int)$id, 'u' => $id_usuario]);
     $fila = $st->fetch(PDO::FETCH_ASSOC);
     if (!$fila) {

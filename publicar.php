@@ -1,25 +1,22 @@
 <?php
 session_start();
-include 'api/conexion.php';
 
-// si no ha iniciado sesion lo mandamos al login
 if (!isset($_SESSION['id_usuario'])) {
     header("Location: login.php");
     exit();
 }
 
-// escapa los textos para mostrarlos de forma segura en el HTML
 function e($valor) {
-    return htmlspecialchars((string)$valor);
+    return htmlspecialchars((string)($valor ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
-$id_usuario = $_SESSION['id_usuario'];
-$id = '';
-if (isset($_GET['id'])) {
-    $id = $_GET['id'];
-}
+$id_usuario = (int)$_SESSION['id_usuario'];
+$idRaw = trim($_GET['id'] ?? '');
+$id = ($idRaw !== '' && ctype_digit($idRaw)) ? (int)$idRaw : null;
+
 $errorBD = false;
 $noEncontrado = false;
+$categorias = [];$ubicaciones = [];
 
 $objeto = [
     'id_objeto' => '',
@@ -33,23 +30,23 @@ $objeto = [
 ];
 
 try {
-    $categorias = $conexion->query("SELECT id_categoria, nombre_categoria FROM categorias ORDER BY nombre_categoria")->fetchAll(PDO::FETCH_ASSOC);
-    $ubicaciones = $conexion->query("SELECT ubicacion FROM ubicaciones ORDER BY ubicacion")->fetchAll(PDO::FETCH_COLUMN);
+    require_once __DIR__ . '/api/conexion.php';
+    $categorias =$conexion->query("SELECT id_categoria, nombre_categoria FROM categorias ORDER BY nombre_categoria")->fetchAll(PDO::FETCH_ASSOC);
+    $ubicaciones =$conexion->query("SELECT ubicacion FROM ubicaciones ORDER BY ubicacion")->fetchAll(PDO::FETCH_COLUMN);
 
-    // si viene un id es porque va a editar
-    if ($id != '') {
-        $stmt = $conexion->prepare("SELECT * FROM objetos WHERE id_objeto = :id AND id_usuario = :u");
-        $stmt->execute(['id' => $id, 'u' => $id_usuario]);
-        $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+    // si viene un id válido es porque va a editar
+    if ($id !== null) {
+        $stmt =$conexion->prepare("SELECT * FROM objetos WHERE id_objeto = :id AND id_usuario = :u LIMIT 1");
+        $stmt->execute(['id' => $id, 'u' =>$id_usuario]);
+        $fila =$stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($fila) {
-            $objeto = $fila;
+            $objeto =$fila;
         } else {
             $noEncontrado = true;
         }
     }
-} catch (PDOException $ex) {
-    $errorBD = true;
+} catch (PDOException $ex) {$errorBD = true;
 }
 ?>
 <!DOCTYPE html>
@@ -58,7 +55,7 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= $id != '' ? 'Editar objeto' : 'Publicar objeto' ?> | PRÉSTAME</title>
+    <title><?= $id !== null ? 'Editar objeto' : 'Publicar objeto' ?> | PRÉSTAME</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
@@ -85,7 +82,7 @@ try {
 
     <main class="container py-5">
         <header class="text-center mb-4">
-            <h1 class="display-6 fw-bold"><?= $id != '' ? 'Editar objeto' : 'Publicar objeto' ?></h1>
+            <h1 class="display-6 fw-bold"><?= $id !== null ? 'Editar objeto' : 'Publicar objeto' ?></h1>
             <p class="text-muted">Cuéntale a la comunidad qué tienes, cuánto cobras por día y dónde te pueden encontrar</p>
         </header>
 
@@ -118,14 +115,14 @@ try {
                             <label for="id_categoria" class="form-label fw-bold">Categoría</label>
                             <select class="form-select" id="id_categoria" name="id_categoria" required>
                                 <option value="">Elige una categoría</option>
-                                <?php foreach ($categorias as $cat): ?>
-                                    <option value="<?= $cat['id_categoria'] ?>" <?= $objeto['id_categoria'] == $cat['id_categoria'] ? 'selected' : '' ?>><?= e($cat['nombre_categoria']) ?></option>
+                                <?php foreach ($categorias as$cat): ?>
+                                    <option value="<?= (int)$cat['id_categoria'] ?>" <?= (string)$objeto['id_categoria'] === (string)$cat['id_categoria'] ? 'selected' : '' ?>><?= e($cat['nombre_categoria']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="precio_dia" class="form-label fw-bold">Precio por día (₡)</label>
-                            <input type="number" class="form-control" id="precio_dia" name="precio_dia" min="1" placeholder="Ej. 5000" value="<?= e($objeto['precio_dia'] != '' ? (int)$objeto['precio_dia'] : '') ?>" required>
+                            <input type="number" class="form-control" id="precio_dia" name="precio_dia" min="1" placeholder="Ej. 5000" value="<?= e($objeto['precio_dia'] !== '' && $objeto['precio_dia'] !== null ? (int)$objeto['precio_dia'] : '') ?>" required>
                         </div>
                     </div>
 
@@ -133,8 +130,8 @@ try {
                         <label for="ubicacion" class="form-label fw-bold">Ubicación</label>
                         <select class="form-select" id="ubicacion" name="ubicacion" required>
                             <option value="">Elige dónde se retira el objeto</option>
-                            <?php foreach ($ubicaciones as $lugar): ?>
-                                <option value="<?= e($lugar) ?>" <?= $objeto['ubicacion'] == $lugar ? 'selected' : '' ?>><?= e($lugar) ?></option>
+                            <?php foreach ($ubicaciones as$lugar): ?>
+                                <option value="<?= e($lugar) ?>" <?= (string)$objeto['ubicacion'] === (string)$lugar ? 'selected' : '' ?>><?= e($lugar) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -142,21 +139,21 @@ try {
                     <div class="mb-3">
                         <label for="imagen" class="form-label fw-bold">Foto (opcional)</label>
                         <?php if (!empty($objeto['imagen'])): ?>
-                            <div class="mb-2"><img class="foto-actual" src="uploads/<?= e($objeto['imagen']) ?>" alt="Foto actual"></div>
+                            <div class="mb-2"><img class="foto-actual" src="uploads/<?= e(basename($objeto['imagen'])) ?>" alt="Foto actual"></div>
                         <?php endif; ?>
                         <input type="file" class="form-control" id="imagen" name="imagen" accept=".jpg,.jpeg,.png,.webp">
                         <div class="form-text">JPG, PNG o WEBP, máximo 2 MB.</div>
                     </div>
 
-                    <?php if ($id != ''): ?>
+                    <?php if ($id !== null): ?>
                         <div class="form-check mb-3">
-                            <input class="form-check-input" type="checkbox" id="disponibilidad" name="disponibilidad" value="1" <?= $objeto['disponibilidad'] == 1 ? 'checked' : '' ?>>
+                            <input class="form-check-input" type="checkbox" id="disponibilidad" name="disponibilidad" value="1" <?= (int)$objeto['disponibilidad'] === 1 ? 'checked' : '' ?>>
                             <label class="form-check-label" for="disponibilidad">Disponible para alquiler</label>
                         </div>
                     <?php endif; ?>
 
                     <div class="d-flex gap-2">
-                        <button class="btn btn-warning fw-bold" type="submit" id="guardarBtn"><?= $id != '' ? 'Guardar cambios' : 'Publicar objeto' ?></button>
+                        <button class="btn btn-warning fw-bold" type="submit" id="guardarBtn"><?= $id !== null ? 'Guardar cambios' : 'Publicar objeto' ?></button>
                         <a class="btn btn-outline-dark" href="mis-objetos.php">Cancelar</a>
                     </div>
 

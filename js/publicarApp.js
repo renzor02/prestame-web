@@ -1,4 +1,3 @@
-// publicar.php: envía el formulario (crear o editar un objeto) al servidor sin recargar la página
 const form = document.getElementById('objetoForm');
 
 if (form) {
@@ -19,7 +18,6 @@ if (form) {
     form.addEventListener('submit', async (evento) => {
         evento.preventDefault();
 
-        // validación de la foto antes de enviar
         const foto = document.getElementById('imagen').files[0];
         if (foto && !TIPOS.includes(foto.type)) {
             mostrar('La foto debe ser JPG, PNG o WEBP.', 'danger');
